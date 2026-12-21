@@ -1,0 +1,57 @@
+
+@import "tailwindcss";
+
+:root {
+  --background: #ffffff;
+  --foreground: #171717;
+  --user-color: #61afef;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0a0a0a;
+    --foreground: #ededed;
+  }
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+/* Yjs Remote Selection */
+.yRemoteSelection {
+  background-color: var(--user-color);
+  opacity: 0.35;
+  margin-right: -1px;
+}
+
+/* Yjs Remote Cursor */
+.yRemoteSelectionHead {
+  position: absolute;
+  box-sizing: border-box;
+  height: 100%;
+  border-left: 2px solid var(--user-color);
+  border-top: 2px solid var(--user-color);
+  border-bottom: 2px solid var(--user-color);
+}
+
+/* Cursor Indicator */
+.yRemoteSelectionHead::after {
+  content: "";
+  position: absolute;
+  left: -4px;
+  top: -5px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: var(--user-color);
+}

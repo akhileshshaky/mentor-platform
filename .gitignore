@@ -1,0 +1,25 @@
+# Java / Maven
+**/target/
+*.class
+
+# Next.js
+**/node_modules/
+**/.next/
+**/out/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+**/application-local.properties
+
+# IDE
+.idea/
+*.iml
+
+# Logs
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
