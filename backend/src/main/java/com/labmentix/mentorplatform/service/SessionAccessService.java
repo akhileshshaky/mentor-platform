@@ -7,7 +7,7 @@ import com.labmentix.mentorplatform.enums.UserRole;
 import com.labmentix.mentorplatform.repository.SessionRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
+import java.time.ZoneId;
 import java.time.LocalDateTime;
 
 @Service
@@ -62,7 +62,7 @@ public class SessionAccessService {
             return false;
         }
 
-        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime now = LocalDateTime.now(ZoneId.of("Asia/Kolkata"));
 
         return !now.isBefore(session.getScheduledAt())
                 && now.isBefore(session.getExpiresAt());

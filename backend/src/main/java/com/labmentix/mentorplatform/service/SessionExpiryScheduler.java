@@ -10,6 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.time.ZoneId;
 
 @Component
 public class SessionExpiryScheduler {
@@ -23,7 +24,8 @@ public class SessionExpiryScheduler {
     @Scheduled(fixedDelay = 60000)
     @Transactional
     public void expireSessions() {
-        LocalDateTime cutoff = LocalDateTime.now().minusHours(24);
+        LocalDateTime cutoff =
+                LocalDateTime.now(ZoneId.of("Asia/Kolkata")).minusHours(24);
 
         List<MentoringSession> expiredSessions =
                 sessionRepository.findByStatusInAndScheduledAtLessThanEqual(

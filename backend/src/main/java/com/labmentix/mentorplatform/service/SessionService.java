@@ -16,6 +16,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.List;
 
 @Service
@@ -23,6 +24,9 @@ public class SessionService {
 
     private final SessionRepository sessionRepository;
     private final UserRepository userRepository;
+
+    private static final ZoneId APP_ZONE =
+            ZoneId.of("Asia/Kolkata");
 
     public SessionService(
             SessionRepository sessionRepository,
@@ -109,10 +113,10 @@ public class SessionService {
                     "Session duration must be at least 15 minutes");
         }
 
-        // Validate scheduled time
+        // Validate scheduled time using IST
         LocalDateTime newStart = request.getScheduledAt();
 
-        if (newStart == null || !newStart.isAfter(LocalDateTime.now())) {
+        if (newStart == null || !newStart.isAfter(LocalDateTime.now(APP_ZONE))) {
             throw new IllegalArgumentException(
                     "Session must be scheduled for a future date and time");
         }
@@ -224,7 +228,7 @@ public class SessionService {
         LocalDateTime newStart = request.getScheduledAt();
         Integer duration = request.getDurationMinutes();
 
-        if (newStart == null || !newStart.isAfter(LocalDateTime.now())) {
+        if (newStart == null || !newStart.isAfter(LocalDateTime.now(APP_ZONE))) {
             throw new IllegalArgumentException(
                     "Session must be scheduled for a future time");
         }
@@ -310,7 +314,7 @@ public class SessionService {
                     "Only scheduled sessions can be started");
         }
 
-        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime now = LocalDateTime.now(APP_ZONE);
 
         LocalDateTime allowedStartTime =
                 session.getScheduledAt().minusMinutes(5);
@@ -450,7 +454,7 @@ public class SessionService {
                     "Session is not in progress");
         }
 
-        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime now = LocalDateTime.now(APP_ZONE);
 
         if (now.isBefore(session.getScheduledAt())) {
             throw new IllegalArgumentException(

@@ -6,6 +6,7 @@ import jakarta.persistence.*;
 import java.time.LocalDateTime;
 import java.util.UUID;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 
 @Entity
 @Table(name = "mentoring_sessions")
@@ -43,7 +44,7 @@ public class MentoringSession {
     public void onCreate() {
         this.sessionCode = UUID.randomUUID().toString();
         this.status = SessionStatus.SCHEDULED;
-        this.createdAt = LocalDateTime.now();
+        this.createdAt = LocalDateTime.now(ZoneId.of("Asia/Kolkata"));
     }
 
     public LocalDateTime getExpiresAt() {
@@ -51,7 +52,7 @@ public class MentoringSession {
     }
 
     public boolean isExpired() {
-        return !LocalDateTime.now().isBefore(getExpiresAt());
+        return !LocalDateTime.now(ZoneId.of("Asia/Kolkata")).isBefore(getExpiresAt());
     }
 
     public Long getId() {
