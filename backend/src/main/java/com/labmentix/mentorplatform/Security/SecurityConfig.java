@@ -51,7 +51,10 @@ public class SecurityConfig {
         CorsConfiguration configuration = new CorsConfiguration();
 
         configuration.setAllowedOrigins(
-                List.of("http://localhost:3000")
+                List.of(
+                        "http://localhost:3000",
+                        "https://frontend-eosin-phi-80.vercel.app"
+                )
         );
 
         configuration.setAllowedMethods(
