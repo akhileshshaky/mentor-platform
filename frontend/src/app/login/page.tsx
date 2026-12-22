@@ -22,8 +22,6 @@ export default function LoginPage() {
         try {
             const response = await loginUser({ email, password });
 
-            // Temporary in-memory navigation is not authentication persistence.
-            // Token storage will be implemented after the security design is finalized.
             console.log("Login successful:", {
                 id: response.id,
                 name: response.name,
@@ -31,10 +29,14 @@ export default function LoginPage() {
                 tokenStored: !!sessionStorage.getItem("authToken"),
             });
 
-            if (response.role === "MENTOR") {
+            if (response.role === "ADMIN") {
+                router.push("/admin/dashboard");
+            } else if (response.role === "MENTOR") {
                 router.push("/mentor/dashboard");
-            } else {
+            } else if (response.role === "STUDENT") {
                 router.push("/student/dashboard");
+            } else {
+                setError("Invalid user role");
             }
         } catch (err) {
             setError(
@@ -55,6 +57,7 @@ export default function LoginPage() {
                     <h1 className="text-3xl font-bold text-gray-900">
                         Welcome Back
                     </h1>
+
                     <p className="mt-2 text-gray-500">
                         Login to your Mentor Platform account
                     </p>

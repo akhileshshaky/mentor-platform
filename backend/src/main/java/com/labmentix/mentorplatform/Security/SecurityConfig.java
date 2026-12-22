@@ -91,9 +91,15 @@ public class SecurityConfig {
                         .requestMatchers("/ws").permitAll()
                         .requestMatchers("/api/auth/**").permitAll()
                         .requestMatchers("/api/internal/collaboration/**").permitAll()
+
+                        // Admin-only APIs
+                        .requestMatchers("/api/admin/**").hasRole("ADMIN")
+
                         .requestMatchers("/api/mentor/**").hasRole("MENTOR")
                         .requestMatchers("/api/student/**").hasRole("STUDENT")
-                        .requestMatchers("/api/sessions/**").hasAnyRole("MENTOR", "STUDENT")
+                        .requestMatchers("/api/sessions/**")
+                        .hasAnyRole("MENTOR", "STUDENT")
+
                         .anyRequest().authenticated()
                 )
 

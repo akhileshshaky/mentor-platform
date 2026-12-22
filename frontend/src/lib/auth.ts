@@ -16,7 +16,7 @@ export interface AuthResponse {
     id: number;
     name: string;
     email: string;
-    role: "MENTOR" | "STUDENT";
+    role: "ADMIN" | "MENTOR" | "STUDENT";
     token: string;
 }
 
@@ -57,6 +57,7 @@ export async function loginUser(
 
     if (result.token) {
         sessionStorage.setItem("authToken", result.token);
+
         sessionStorage.setItem(
             "user",
             JSON.stringify({
