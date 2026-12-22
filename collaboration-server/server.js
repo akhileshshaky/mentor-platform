@@ -141,8 +141,10 @@ const databaseExtension = new Database({
     },
 });
 
+const PORT = Number(process.env.PORT || 1234);
+
 const server = new Server({
-    port: 1234,
+    port: PORT,
 
     // Enable PostgreSQL persistence.
     extensions: [databaseExtension],
@@ -232,7 +234,7 @@ async function startServer() {
 
         await server.listen();
 
-        console.log("Hocuspocus server running on port 1234");
+        console.log(`Hocuspocus server running on port ${PORT}`);
     } catch (error) {
         console.error("Unable to start collaboration server:", error);
         await pool.end();
