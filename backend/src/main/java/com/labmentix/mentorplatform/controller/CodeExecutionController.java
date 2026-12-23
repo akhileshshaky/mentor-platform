@@ -27,14 +27,18 @@ public class CodeExecutionController {
 
     private final SessionAccessService sessionAccessService;
     private final String executionServiceUrl;
+    private final String apiKey;
 
     public CodeExecutionController(
             SessionAccessService sessionAccessService,
-            @Value("${app.code-execution.url:http://localhost:2000}")
-            String executionServiceUrl) {
+            @Value("${app.code-execution.url:https://api.onlinecompiler.io}")
+            String executionServiceUrl,
+            @Value("${ONLINECOMPILER_API_KEY:}")
+            String apiKey) {
 
         this.sessionAccessService = sessionAccessService;
         this.executionServiceUrl = executionServiceUrl;
+        this.apiKey = apiKey;
     }
 
     @PostMapping("/{sessionId}/execute")
@@ -47,6 +51,13 @@ public class CodeExecutionController {
             throw new ResponseStatusException(
                     HttpStatus.UNAUTHORIZED,
                     "Authentication required"
+            );
+        }
+
+        if (apiKey == null || apiKey.isBlank()) {
+            throw new ResponseStatusException(
+                    HttpStatus.SERVICE_UNAVAILABLE,
+                    "Code execution service is not configured"
             );
         }
 
@@ -73,17 +84,9 @@ public class CodeExecutionController {
         String language = request.language().toLowerCase();
         String code = request.code();
 
-        String stdin = request.stdin() == null
-                ? ""
-                : request.stdin();
+        String stdin = request.stdin() == null ? "" : request.stdin();
 
-        String version;
-
-        if (language.equals("javascript")) {
-            version = "20.11.1";
-        } else if (language.equals("python")) {
-            version = "3.12.0";
-        } else {
+        if (!language.equals("javascript") && !language.equals("python")) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
                     "Only JavaScript and Python are supported"
@@ -101,21 +104,21 @@ public class CodeExecutionController {
 
         Map<String, Object> payload = Map.of(
                 "language", language,
-                "version", version,
+                "version", "*",
                 "files", new Object[]{
-                        Map.of("content", code)
+                        Map.of("name",
+                                language.equals("python") ? "main.py" : "main.js",
+                                "content", code)
                 },
                 "stdin", stdin,
-                "run_timeout", 5000,
-                "compile_timeout", 10000,
-                "run_memory_limit", 128000000
+                "run_timeout", 5000
         );
 
         SimpleClientHttpRequestFactory requestFactory =
                 new SimpleClientHttpRequestFactory();
 
-        requestFactory.setConnectTimeout(Duration.ofSeconds(5));
-        requestFactory.setReadTimeout(Duration.ofSeconds(15));
+        requestFactory.setConnectTimeout(Duration.ofSeconds(10));
+        requestFactory.setReadTimeout(Duration.ofSeconds(45));
 
         RestClient client = RestClient.builder()
                 .baseUrl(executionServiceUrl)
@@ -124,7 +127,8 @@ public class CodeExecutionController {
 
         try {
             JsonNode response = client.post()
-                    .uri("/api/v2/execute")
+                    .uri("/api/v2/piston/execute")
+                    .header("Authorization", apiKey)
                     .contentType(MediaType.APPLICATION_JSON)
                     .body(payload)
                     .retrieve()
@@ -138,18 +142,11 @@ public class CodeExecutionController {
             }
 
             JsonNode run = response.path("run");
-            JsonNode compile = response.path("compile");
-
-            String compileOutput = compile.path("output").asText("");
-
-            if (compileOutput.isBlank()) {
-                compileOutput = compile.path("stderr").asText("");
-            }
 
             return Map.of(
                     "stdout", run.path("stdout").asText(""),
                     "stderr", run.path("stderr").asText(""),
-                    "compileOutput", compileOutput,
+                    "compileOutput", "",
                     "exitCode",
                     run.path("code").isNumber()
                             ? run.path("code").asInt()
@@ -158,7 +155,6 @@ public class CodeExecutionController {
             );
 
         } catch (RestClientException exception) {
-
             throw new ResponseStatusException(
                     HttpStatus.BAD_GATEWAY,
                     "Code execution service is temporarily unavailable",
