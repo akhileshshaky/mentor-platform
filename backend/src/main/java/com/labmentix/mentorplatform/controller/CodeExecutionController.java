@@ -1,7 +1,7 @@
 
 package com.labmentix.mentorplatform.controller;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import com.labmentix.mentorplatform.dto.CodeExecutionRequest;
 import com.labmentix.mentorplatform.service.SessionAccessService;
 
