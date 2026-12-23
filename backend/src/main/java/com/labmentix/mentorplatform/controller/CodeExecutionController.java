@@ -43,7 +43,6 @@ public class CodeExecutionController {
             @RequestBody CodeExecutionRequest request,
             Authentication authentication) {
 
-        // Authentication check
         if (authentication == null || !authentication.isAuthenticated()) {
             throw new ResponseStatusException(
                     HttpStatus.UNAUTHORIZED,
@@ -53,7 +52,6 @@ public class CodeExecutionController {
 
         String email = authentication.getName();
 
-        // Verify active session membership
         if (!sessionAccessService.canCollaborate(sessionId, email)) {
             throw new ResponseStatusException(
                     HttpStatus.FORBIDDEN,
@@ -61,7 +59,6 @@ public class CodeExecutionController {
             );
         }
 
-        // Validate request
         if (request == null
                 || request.language() == null
                 || request.code() == null
@@ -80,9 +77,13 @@ public class CodeExecutionController {
                 ? ""
                 : request.stdin();
 
-        if (!language.equals("javascript")
-                && !language.equals("python")) {
+        String version;
 
+        if (language.equals("javascript")) {
+            version = "20.11.1";
+        } else if (language.equals("python")) {
+            version = "3.12.0";
+        } else {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
                     "Only JavaScript and Python are supported"
@@ -98,10 +99,9 @@ public class CodeExecutionController {
             );
         }
 
-        // Prepare execution request
         Map<String, Object> payload = Map.of(
                 "language", language,
-                "version", "*",
+                "version", version,
                 "files", new Object[]{
                         Map.of("content", code)
                 },
@@ -111,7 +111,6 @@ public class CodeExecutionController {
                 "run_memory_limit", 128000000
         );
 
-        // Configure HTTP client
         SimpleClientHttpRequestFactory requestFactory =
                 new SimpleClientHttpRequestFactory();
 
@@ -124,7 +123,6 @@ public class CodeExecutionController {
                 .build();
 
         try {
-
             JsonNode response = client.post()
                     .uri("/api/v2/execute")
                     .contentType(MediaType.APPLICATION_JSON)
@@ -142,11 +140,16 @@ public class CodeExecutionController {
             JsonNode run = response.path("run");
             JsonNode compile = response.path("compile");
 
+            String compileOutput = compile.path("output").asText("");
+
+            if (compileOutput.isBlank()) {
+                compileOutput = compile.path("stderr").asText("");
+            }
+
             return Map.of(
                     "stdout", run.path("stdout").asText(""),
                     "stderr", run.path("stderr").asText(""),
-                    "compileOutput",
-                    compile.path("stderr").asText(""),
+                    "compileOutput", compileOutput,
                     "exitCode",
                     run.path("code").isNumber()
                             ? run.path("code").asInt()
